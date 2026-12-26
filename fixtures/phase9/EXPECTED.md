@@ -1,0 +1,9 @@
+# Orders pilot expectations (recorded before implementation)
+
+release/widget, workload orders, production. Alice is the service owner and submits an offline replacement of aws_db_instance.orders. Pat is platform owner. Ben is the independently named reviewer. Eve belongs only to other/private. All actors and evidence are synthetic.
+
+1. Alice's approval returns 403 and the ledger remains empty, including when the policy names Alice. Ben approves the Ben-designated change once. The ledger binds uploader, reviewer and snapshot. A different snapshot has no approvals. Eve cannot fetch or export either record. Restart preserves the first approval.
+2. An incomplete exercise under a scoped exception shows its underlying failure. At the exact UTC expiry the waiver stops applying. Access review must describe current grants; changing a grant invalidates the previous review.
+3. Raw pilot exercise evidence has a one-day lifetime. At the deadline downloads cease and the register still identifies the evidence digest, actor, date and missing coverage. Expiring Ben's disposable credential at the boundary denies an already authenticated client. Local private text stays out of approved sharing and AI request bytes; cancelling sends nothing.
+4. Persist a decision-request checkpoint, interrupt before finalization and resume twice after restart. Expect one report revision. Restore a quiescent SQLite store to a fresh path, compare approval, incident and reviewed recovery exports before and after, and deny Eve. Roll back a disposable upgrade to its pre-upgrade snapshot using the Phase 8 installation.
+5. First report BLOCK with an owned gap; an independent review signs that outcome. Remediate, resolve the recovery follow-up and run a linked retest. Expect PASS and a separate signature. The original decision and evidence dates remain inspectable.

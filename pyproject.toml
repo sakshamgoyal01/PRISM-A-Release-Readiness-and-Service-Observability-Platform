@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prism-platform"
+version = "0.15.0rc1"
+description = "PRISM local repository security scan: code, secrets, dependencies, containers, runtime and pipelines with verified reruns"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "packaging>=23",
+    "uvicorn>=0.30,<0.59",
+    "python-multipart>=0.0.20,<1",
+    "PyYAML>=6.0,<7",
+    "streamlit>=1.40,<2",
+]
+
+[project.scripts]
+prism = "prism.cli.main:main"
+prism-host = "prism.team.host:main"
+prism-worker = "prism.team.worker:main"
+prism-team = "prism.team.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["prism", "prism.*"]
+
+[tool.setuptools.package-data]
+prism = ["THIRD_PARTY_NOTICES.md", "blackbox/PROVENANCE.md", "scan/rules/semgrep/*.yml"]

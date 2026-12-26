@@ -1,0 +1,99 @@
+{
+  "_about": "Phase 2 expectations for fixtures/repositories/paired, scanned as a folder and as a ZIP of the same files. Written on 2026-12-25 before ZIP intake, grouping and priority rationale were implemented. Rule patterns are regular expressions. Advisory IDs are long-published records for the pinned packages; later advisories for the same packages are allowed.",
+  "synthetic_secret": "ghp_zSlKhXW9mIOAbsbHgcyKJyDNEEuNpfzhhN5e",
+  "pinned": {
+    "semgrep": "1.190.0",
+    "gitleaks": "8.30.1",
+    "trivy": "0.77.0",
+    "taudit": "1.3.3",
+    "semgrep_rules": "PRISM packaged rules (src/prism/scan/rules/semgrep) of the wheel under test",
+    "advisory_snapshot": {"trivy_db_version": 2, "updated_at": "2026-12-24T13:16:52.923147631Z", "location": "build/trivy-cache"}
+  },
+  "decision": "BLOCK",
+  "coverage": "complete",
+  "checks": {
+    "code.sast": "findings",
+    "code.secrets": "findings",
+    "code.dependencies": "findings",
+    "containers.config": "not-applicable",
+    "containers.images": "not-applicable",
+    "runtime.passive": "not-applicable",
+    "gha.permissions": "findings",
+    "pipelines.taudit": "findings"
+  },
+  "findings": [
+    {"id": "sast-api", "check": "code.sast", "rule": "^prism\\.python\\.subprocess-shell-true$", "file": "services/api/app.py", "line": 9},
+    {"id": "secret-api", "check": "code.secrets", "rule": "^github-pat$", "file": "services/api/settings.py"},
+    {"id": "dep-pyyaml", "check": "code.dependencies", "rule": "^CVE-2020-14343$", "file": "services/api/requirements.txt", "package": "PyYAML"},
+    {"id": "dep-requests", "check": "code.dependencies", "rule": "^CVE-2018-18074$", "file": "services/api/requirements.txt", "package": "requests"},
+    {"id": "native-deploy", "check": "gha.permissions", "rule": "^gha\\.permissions\\.write-all$", "file": ".github/workflows/deploy.yml", "job": "deploy", "line": 8},
+    {"id": "native-publish", "check": "gha.permissions", "rule": "^gha\\.permissions\\.write-all$", "file": ".github/workflows/deploy.yml", "job": "publish", "line": 13},
+    {"id": "native-lint", "check": "gha.permissions", "rule": "^gha\\.permissions\\.write-scope$|^gha\\.permissions\\.write$", "file": ".github/workflows/deploy.yml", "job": "lint"},
+    {"id": "taudit-deploy", "check": "pipelines.taudit", "rule": "^over_privileged_identity$", "file": ".github/workflows/deploy.yml", "job": "deploy", "grant": "write-all"},
+    {"id": "taudit-publish", "check": "pipelines.taudit", "rule": "^over_privileged_identity$", "file": ".github/workflows/deploy.yml", "job": "publish", "grant": "write-all"},
+    {"id": "taudit-lint", "check": "pipelines.taudit", "rule": "^over_privileged_identity$", "file": ".github/workflows/deploy.yml", "job": "lint"}
+  ],
+  "groups": {
+    "deploy-token": {"equivalence": "github-token-write-all", "component": ".github/workflows/deploy.yml#deploy", "members": ["native-deploy", "taudit-deploy"], "confidence": "high", "priority": "high"},
+    "publish-token": {"equivalence": "github-token-write-all", "component": ".github/workflows/deploy.yml#publish", "members": ["native-publish", "taudit-publish"], "confidence": "high", "priority": "high"}
+  },
+  "single_source": {
+    "sast-api": {"confidence": "medium"},
+    "dep-pyyaml": {"confidence": "medium"},
+    "taudit-lint": {"confidence": "low", "missing_evidence_mentions": "line"}
+  },
+  "separate": [
+    ["deploy-token", "publish-token", "distinct component: same rule and grant on another job"],
+    ["native-lint", "taudit-lint", "contents: write is not covered by the write-all equivalence rule"]
+  ],
+  "ordering_rule": "priority (high, medium, low), then confidence (high, medium, low), then severity (critical, high, medium, low), then check order, then location, then review-item key",
+  "must_precede": [
+    ["deploy-token", "publish-token", "tie on priority, confidence, severity and check; broken by location (line 8 before line 13)"],
+    ["publish-token", "dep-pyyaml", "corroborated before single-source at equal priority"],
+    ["dep-pyyaml", "sast-api", "critical before high severity"],
+    ["sast-api", "secret-api", "equal severity; code.sast runs before code.secrets"],
+    ["secret-api", "dep-requests", "equal severity; code.secrets runs before code.dependencies"],
+    ["dep-requests", "taudit-lint", "medium confidence before low confidence"],
+    ["taudit-lint", "native-lint", "high priority before medium priority"]
+  ],
+  "parity": {
+    "equal": ["finding keys", "review-item keys and membership", "finding relative paths and lines", "review-item order", "decision", "coverage state", "coverage gaps", "check outcomes"],
+    "may_differ": ["run_id", "created", "project.id", "project.root", "project.checkout", "project.input"]
+  },
+  "reruns": {
+    "move-and-fix": {
+      "edit": "insert one comment line at the top of deploy.yml; change job publish to permissions contents: read",
+      "deploy-token": "persistent",
+      "native-deploy": {"status": "persistent", "from": 8, "to": 9},
+      "publish-token": "resolved"
+    },
+    "lost-source": {
+      "edit": "change job publish to permissions contents: read; rerun without taudit",
+      "coverage_gap_mentions": "pipelines.taudit",
+      "deploy-token": "persistent",
+      "deploy-token_missing_sources": ["pipelines.taudit"],
+      "publish-token": "unverified"
+    }
+  },
+  "degraded": {
+    "missing-scanner": {"hide": "semgrep", "check": "code.sast", "state": "missing-tool", "gap_mentions": "code.sast"},
+    "stale-advisories": {"env": {"PRISM_ADVISORY_MAX_AGE_DAYS": "0"}, "check": "code.dependencies", "gap_mentions": "days old"}
+  },
+  "archive_rejections": {
+    "traversal": {"member": "../outside.txt", "error_mentions": "outside"},
+    "absolute": {"member": "/tmp/absolute.txt", "error_mentions": "absolute"},
+    "link-outside": {"link": "escape -> ../../outside", "error_mentions": "link"},
+    "duplicate": {"members": ["a.txt", "a.txt"], "error_mentions": "more than once"},
+    "case-conflict": {"members": ["A.txt", "a.txt"], "error_mentions": "conflict"},
+    "file-directory-conflict": {"members": ["x", "x/y.txt"], "error_mentions": "conflict"},
+    "too-many-entries": {"env": {"PRISM_ZIP_MAX_ENTRIES": "3"}, "error_mentions": "entries"},
+    "file-too-large": {"env": {"PRISM_ZIP_MAX_FILE_BYTES": "1000"}, "error_mentions": "larger than"},
+    "total-too-large": {"env": {"PRISM_ZIP_MAX_TOTAL_BYTES": "2000"}, "error_mentions": "expand"},
+    "not-a-zip": {"error_mentions": "ZIP"},
+    "expect_for_each": "exit 4, no saved run, no residual prism-zip-* directory"
+  },
+  "archive_accepted": {
+    "link-inside": {"link": "docs/readme-link -> ../services/api/app.py", "expect": "not extracted; listed in project.input.skipped"},
+    "enclosing-folder": {"layout": "enclosing-folder", "expect": "same findings as root-level"}
+  }
+}

@@ -1,0 +1,7 @@
+{
+ "workload":"orders","version":1,"owner":"alice","approver":"ben","operators":["alice"],
+ "dependencies":["orders-db","orders-api"],"restore_order":["orders-db","orders-api"],
+ "validation_steps":["validate-committed-prefix","read-expected-order"],
+ "handback_criteria":"Application validation and both objectives pass; reviewer confirms return.",
+ "review_date":"2027-01-01","rto_minutes":60,"rpo_minutes":15
+}

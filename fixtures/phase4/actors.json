@@ -1,0 +1,8 @@
+{
+  "workspace": "release", "project": "widget", "repository": "example/widget", "pull": 17,
+  "actors": {"alice": "owner", "ben": "reviewer", "eve": "other-workspace"},
+  "private": "PRIVATE-FIXTURE-NOTE-and-path-409",
+  "baseline": "46cd04d4be4c99b502a0608853bebcc0eefe47ae",
+  "delivery_a": "decision-A", "delivery_b": "decision-B", "late_a": "late-A",
+  "workflow": "CI", "job": "build", "step": "component tests"
+}

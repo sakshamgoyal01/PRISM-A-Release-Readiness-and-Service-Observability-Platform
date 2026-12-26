@@ -1,0 +1,300 @@
+{
+  "baseline_run_id": null,
+  "checks": [
+    {
+      "duration_ms": 0,
+      "exit_codes": [],
+      "finding_count": 3,
+      "gaps": [],
+      "id": "gha.permissions",
+      "notes": [],
+      "outcome": "findings",
+      "reason": null,
+      "scope": {
+        "files": [
+          ".github/workflows/deploy.yml"
+        ],
+        "include": [
+          ".github/workflows/*.yml",
+          ".github/workflows/*.yaml"
+        ],
+        "provider": "github-actions",
+        "rules": [
+          "gha.permissions.undeclared",
+          "gha.permissions.write-all",
+          "gha.permissions.write-scope"
+        ]
+      },
+      "stage": "pipelines",
+      "state": "complete",
+      "targets": [],
+      "title": "GitHub Actions token permissions (PRISM native)",
+      "tool": "prism-native",
+      "tool_version": "1",
+      "version": "1"
+    }
+  ],
+  "comparison": null,
+  "coverage": {
+    "files": [
+      {
+        "file_gaps": [],
+        "gaps": [],
+        "jobs": [
+          {
+            "job": "deploy",
+            "line": 6,
+            "reason": null,
+            "state": "resolved"
+          },
+          {
+            "job": "publish",
+            "line": 11,
+            "reason": null,
+            "state": "resolved"
+          },
+          {
+            "job": "lint",
+            "line": 16,
+            "reason": null,
+            "state": "resolved"
+          }
+        ],
+        "line": null,
+        "path": ".github/workflows/deploy.yml",
+        "reason": null,
+        "state": "complete"
+      }
+    ],
+    "gaps": [],
+    "incomplete_checks": [],
+    "state": "complete"
+  },
+  "created": "2026-12-25T04:55:00.170798+00:00",
+  "decision": "BLOCK",
+  "decision_rationale": "2 high-priority finding(s) confirmed",
+  "findings": [
+    {
+      "check": "gha.permissions",
+      "declaration": "permissions: write-all",
+      "evidence": "Job 'deploy' declares `permissions: write-all` at line 8, declared on the job. This requests write access for every scope that supports write.",
+      "file": ".github/workflows/deploy.yml",
+      "job": "deploy",
+      "job_line": 6,
+      "key": "9aa62e34199af0bce4a419506dd21f6d",
+      "level": null,
+      "line": 8,
+      "priority": "high",
+      "remedy": "Replace write-all with the specific scopes the job needs, for example `contents: read`.",
+      "rule": "gha.permissions.write-all",
+      "rule_version": "1",
+      "scope": null,
+      "service": null,
+      "severity": "HIGH",
+      "source": "job",
+      "stage": "pipelines",
+      "target": ".github/workflows/deploy.yml",
+      "title": "Job token declared with write-all permissions",
+      "tool": "prism-native",
+      "unknowns": []
+    },
+    {
+      "check": "gha.permissions",
+      "declaration": "permissions: write-all",
+      "evidence": "Job 'publish' declares `permissions: write-all` at line 13, declared on the job. This requests write access for every scope that supports write.",
+      "file": ".github/workflows/deploy.yml",
+      "job": "publish",
+      "job_line": 11,
+      "key": "7dca08de6fa2fb5bd7f44094560488be",
+      "level": null,
+      "line": 13,
+      "priority": "high",
+      "remedy": "Replace write-all with the specific scopes the job needs, for example `contents: read`.",
+      "rule": "gha.permissions.write-all",
+      "rule_version": "1",
+      "scope": null,
+      "service": null,
+      "severity": "HIGH",
+      "source": "job",
+      "stage": "pipelines",
+      "target": ".github/workflows/deploy.yml",
+      "title": "Job token declared with write-all permissions",
+      "tool": "prism-native",
+      "unknowns": []
+    },
+    {
+      "check": "gha.permissions",
+      "declaration": "contents: write",
+      "evidence": "Job 'lint' requests `contents: write` at line 19, declared on the job. Scopes not listed in a permissions map are set to none.",
+      "file": ".github/workflows/deploy.yml",
+      "job": "lint",
+      "job_line": 16,
+      "key": "155d3553f641742ec97d25f47638b921",
+      "level": "write",
+      "line": 19,
+      "priority": "medium",
+      "remedy": "Confirm the job needs this write scope; otherwise set it to read or none.",
+      "rule": "gha.permissions.write-scope",
+      "rule_version": "1",
+      "scope": "contents",
+      "service": null,
+      "severity": "MEDIUM",
+      "source": "job",
+      "stage": "pipelines",
+      "target": ".github/workflows/deploy.yml",
+      "title": "Job token declared with a write scope",
+      "tool": "prism-native",
+      "unknowns": []
+    }
+  ],
+  "inventory": {
+    "ci": [
+      {
+        "path": ".github/workflows/deploy.yml",
+        "provider": "github-actions"
+      }
+    ],
+    "compose": [],
+    "config": {
+      "built": 0,
+      "present": false,
+      "problems": [],
+      "runtime": []
+    },
+    "deployment_manifests": [],
+    "dockerfiles": [],
+    "excluded": [],
+    "file_count": 4,
+    "files": [
+      ".github/workflows/deploy.yml",
+      "services/api/app.py",
+      "services/api/requirements.txt",
+      "services/api/settings.py"
+    ],
+    "files_truncated": false,
+    "gaps": [],
+    "image_gaps": [],
+    "images": [],
+    "languages": {
+      "python": 2
+    },
+    "links": [],
+    "manifests": [
+      "services/api/requirements.txt"
+    ],
+    "notes": [],
+    "services": {
+      "services/api": {
+        "dockerfiles": [],
+        "exposes": false,
+        "languages": [
+          "python"
+        ],
+        "manifests": [
+          "services/api/requirements.txt"
+        ],
+        "path": "services/api"
+      }
+    },
+    "unreadable": []
+  },
+  "notes": [
+    "Permissions are reported as declared in workflow YAML. The token GitHub issues at run time can be narrower (repository or organization default, event type, reusable-workflow caller) and was not observed."
+  ],
+  "project": {
+    "checkout": {
+      "created": "1798174393.5336778",
+      "device": 16777231,
+      "inode": 45567596
+    },
+    "id": "aa65820de1234fc0",
+    "revision": {
+      "git": null,
+      "git_reason": null,
+      "git_state": "absent",
+      "snapshot": "8894525f7a659896e254c17311333b4f0668984628d91bfe2f330eb121dffed6"
+    },
+    "root": "/private/tmp/prism-phase2.Y5WFHg/paired"
+  },
+  "resolutions": [
+    {
+      "calls": null,
+      "declaration": {
+        "kind": "write-all",
+        "line": 8,
+        "scopes": {},
+        "text": "write-all"
+      },
+      "file": ".github/workflows/deploy.yml",
+      "job": "deploy",
+      "job_line": 6,
+      "reason": null,
+      "source": "job",
+      "state": "resolved",
+      "unknowns": []
+    },
+    {
+      "calls": null,
+      "declaration": {
+        "kind": "write-all",
+        "line": 13,
+        "scopes": {},
+        "text": "write-all"
+      },
+      "file": ".github/workflows/deploy.yml",
+      "job": "publish",
+      "job_line": 11,
+      "reason": null,
+      "source": "job",
+      "state": "resolved",
+      "unknowns": []
+    },
+    {
+      "calls": null,
+      "declaration": {
+        "kind": "map",
+        "line": 18,
+        "scopes": {
+          "contents": {
+            "level": "write",
+            "line": 19
+          }
+        },
+        "text": "{ contents: write }"
+      },
+      "file": ".github/workflows/deploy.yml",
+      "job": "lint",
+      "job_line": 16,
+      "reason": null,
+      "source": "job",
+      "state": "resolved",
+      "unknowns": []
+    }
+  ],
+  "run_id": "901b372938db45b4b0514a8d452017a8",
+  "scanner": {
+    "checks": {
+      "gha.permissions": "1"
+    },
+    "name": "prism",
+    "rules": {
+      "gha.permissions.undeclared": "1",
+      "gha.permissions.write-all": "1",
+      "gha.permissions.write-scope": "1"
+    },
+    "tools": {},
+    "version": "0.3.4"
+  },
+  "schema": "prism.report.v3",
+  "scope": {
+    "checks": [
+      "gha.permissions@1"
+    ],
+    "include": [
+      "**"
+    ],
+    "selection": [
+      "gha.permissions"
+    ]
+  }
+}

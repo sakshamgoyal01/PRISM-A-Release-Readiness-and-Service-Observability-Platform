@@ -1,0 +1,30 @@
+{
+  "workspace": "release",
+  "project": "widget",
+  "service": "checkout",
+  "environment": "production",
+  "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "commit": "46cd04d4be4c99b502a0608853bebcc0eefe47ae",
+  "report": null,
+  "sources": [
+    {
+      "id": "orders-history",
+      "kind": "backup",
+      "origin": "http://127.0.0.1:18771",
+      "resource": "orders-backup",
+      "owner": "database-team",
+      "deadline": "02:00",
+      "max_output_minutes": 60
+    },
+    {
+      "id": "ledger-history",
+      "kind": "backup",
+      "origin": "http://127.0.0.1:18771",
+      "resource": "ledger-backup",
+      "owner": "storage-team",
+      "deadline": "02:00",
+      "max_output_minutes": 60
+    }
+  ],
+  "alert_route": "production-oncall"
+}

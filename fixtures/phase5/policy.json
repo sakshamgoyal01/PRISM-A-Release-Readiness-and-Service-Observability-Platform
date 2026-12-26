@@ -1,0 +1,4 @@
+{"format":1,"version":"cloud-1","environments":{"production":{
+"rules":{"infra.review:destructive":{"version":"1","effect":"BLOCK"},"infra.review:privileged":{"version":"1","effect":"BLOCK"}},
+"infrastructure":{"owners":{"aws_db_instance.orders":"data-platform","v1/Pod/payments/api":"payments-team"},
+"approvers":{"destructive":"ben","privileged":"ben"}}}},"waivers":[]}

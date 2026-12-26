@@ -1,0 +1,6 @@
+{"format_version":"1.2","terraform_version":"1.8.5","resource_changes":[
+{"address":"aws_db_instance.orders","type":"aws_db_instance","mode":"managed","change":{"actions":["delete","create"],
+"before":{"arn":"arn:aws:rds:us-east-1:123456789012:db:orders","allocated_storage":20,"storage_encrypted":true,"settings":[{"password":"TF_PRIVATE_FIXTURE_725"}]},
+"after":{"allocated_storage":40,"storage_encrypted":true,"settings":[{"password":"TF_AFTER_FIXTURE_942"}]},
+"before_sensitive":{"settings":[{"password":true}]},"after_sensitive":{"settings":[{"password":true}]},"after_unknown":{"endpoint":true}}},
+{"address":"aws_s3_bucket.logs","type":"aws_s3_bucket","mode":"managed","change":{"actions":["update"],"before":{},"after":{},"after_unknown":{}}}]}

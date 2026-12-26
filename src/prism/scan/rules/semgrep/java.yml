@@ -1,0 +1,37 @@
+rules:
+  - id: prism.java.runtime-exec
+    languages: [java]
+    severity: ERROR
+    message: Runtime.exec runs a dynamically built command.
+    metadata:
+      remedy: Use ProcessBuilder with a fixed program and a list of arguments.
+      cwe: "CWE-78"
+    patterns:
+      - pattern: (Runtime $R).exec($CMD)
+      - pattern-not: (Runtime $R).exec("...")
+  - id: prism.java.sql-concatenation
+    languages: [java]
+    severity: ERROR
+    message: A SQL statement is built by string concatenation.
+    metadata:
+      remedy: Use a PreparedStatement with bound parameters.
+      cwe: "CWE-89"
+    patterns:
+      - pattern-either:
+          - pattern: (java.sql.Statement $S).$METHOD($A + $B)
+          - pattern: (Statement $S).$METHOD($A + $B)
+      - pattern-not: $S.$METHOD("..." + "...")
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(executeQuery|execute|executeUpdate|executeLargeUpdate|addBatch)$
+  - id: prism.java.weak-hash
+    languages: [java]
+    severity: INFO
+    message: MD5 or SHA-1 is used; both are unsuitable for security purposes.
+    metadata:
+      remedy: Use SHA-256, or a password hashing function where the hash protects a secret.
+      cwe: "CWE-328"
+    pattern-either:
+      - pattern: MessageDigest.getInstance("MD5")
+      - pattern: MessageDigest.getInstance("SHA-1")
+      - pattern: MessageDigest.getInstance("SHA1")

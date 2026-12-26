@@ -1,0 +1,9 @@
+{
+  "workspace":"release","project":"widget","service":"checkout","environment":"production",
+  "digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "commit":"46cd04d4be4c99b502a0608853bebcc0eefe47ae","report":null,
+  "sources":[
+    {"id":"rate","kind":"prometheus","origin":"https://metrics.example.invalid","metric":"request_rate","unit":"requests/s","credential_env":"PRISM_MONITOR_CHECKOUT_METRICS"},
+    {"id":"events","kind":"alert-history","origin":"https://alerts.example.invalid","credential_env":"PRISM_MONITOR_CHECKOUT_ALERTS"}
+  ]
+}

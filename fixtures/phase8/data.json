@@ -1,0 +1,77 @@
+{
+  "format": "orders-v1",
+  "journal": [
+    {
+      "id": "order-1",
+      "committed": "2027-01-02T09:10:00Z",
+      "amount": 125
+    },
+    {
+      "id": "order-2",
+      "committed": "2027-01-02T09:30:00Z",
+      "amount": 250
+    },
+    {
+      "id": "order-3",
+      "committed": "2027-01-02T09:42:00Z",
+      "amount": 375
+    },
+    {
+      "id": "order-4",
+      "committed": "2027-01-02T09:55:00Z",
+      "amount": 500
+    },
+    {
+      "id": "order-5",
+      "committed": "2027-01-02T09:59:00Z",
+      "amount": 625
+    }
+  ],
+  "backups": {
+    "A": {
+      "expected_order": "order-3",
+      "records": [
+        {
+          "id": "order-1",
+          "committed": "2027-01-02T09:10:00Z",
+          "amount": 125
+        },
+        {
+          "id": "order-2",
+          "committed": "2027-01-02T09:30:00Z",
+          "amount": 250
+        },
+        {
+          "id": "order-3",
+          "committed": "2027-01-02T09:42:00Z",
+          "amount": 375
+        }
+      ]
+    },
+    "B": {
+      "expected_order": "order-4",
+      "records": [
+        {
+          "id": "order-1",
+          "committed": "2027-01-02T09:10:00Z",
+          "amount": 125
+        },
+        {
+          "id": "order-2",
+          "committed": "2027-01-02T09:30:00Z",
+          "amount": 250
+        },
+        {
+          "id": "order-3",
+          "committed": "2027-01-02T09:42:00Z",
+          "amount": 375
+        },
+        {
+          "id": "order-4",
+          "committed": "2027-01-02T09:55:00Z",
+          "amount": 500
+        }
+      ]
+    }
+  }
+}

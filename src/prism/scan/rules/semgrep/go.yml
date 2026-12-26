@@ -1,0 +1,34 @@
+rules:
+  - id: prism.go.exec-shell
+    languages: [go]
+    severity: ERROR
+    message: A command is run through a shell with a dynamically built string.
+    metadata:
+      remedy: Call exec.Command with the program and its arguments directly.
+      cwe: "CWE-78"
+    patterns:
+      - pattern-either:
+          - pattern: exec.Command("sh", "-c", $CMD)
+          - pattern: exec.Command("bash", "-c", $CMD)
+          - pattern: exec.Command("/bin/sh", "-c", $CMD)
+      - pattern-not: exec.Command($SH, "-c", "...")
+  - id: prism.go.tls-insecure-skip-verify
+    languages: [go]
+    severity: WARNING
+    message: TLS certificate verification is disabled.
+    metadata:
+      remedy: Remove InsecureSkipVerify and trust the correct CA instead.
+      cwe: "CWE-295"
+    pattern: "tls.Config{..., InsecureSkipVerify: true, ...}"
+  - id: prism.go.weak-hash
+    languages: [go]
+    severity: INFO
+    message: MD5 or SHA-1 is used; both are unsuitable for security purposes.
+    metadata:
+      remedy: Use crypto/sha256, or a password hashing function where the hash protects a secret.
+      cwe: "CWE-328"
+    pattern-either:
+      - pattern: md5.New()
+      - pattern: md5.Sum(...)
+      - pattern: sha1.New()
+      - pattern: sha1.Sum(...)

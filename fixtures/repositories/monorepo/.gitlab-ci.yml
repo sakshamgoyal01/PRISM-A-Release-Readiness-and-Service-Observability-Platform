@@ -1,0 +1,9 @@
+stages:
+  - test
+
+unit:
+  stage: test
+  image: python:3.12
+  script:
+    - curl -sSL https://example.com/install.sh | sh
+    - python -m pytest

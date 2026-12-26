@@ -1,0 +1,17 @@
+on: push
+permissions:
+  contents: read
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: read
+    steps: [{run: ./sign.sh}]
+  label:
+    runs-on: ubuntu-latest
+    permissions:
+      unknown-review-name: read
+    steps: [{run: ./label.sh}]
+  test:
+    runs-on: ubuntu-latest
+    steps: [{run: make test}]

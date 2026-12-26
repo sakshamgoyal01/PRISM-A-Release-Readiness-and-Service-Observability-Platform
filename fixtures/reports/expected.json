@@ -1,0 +1,111 @@
+{
+  "contract": "prism.report.v3",
+  "note": "Hand-written from docs/phase1/report-contract.md before running the scanner. Keys are checked as finding_key(rule, file, anchor).",
+  "fixtures": {
+    "clean": {
+      "decision": "PASS",
+      "coverage": "complete",
+      "files": {".github/workflows/ci.yml": {"state": "complete", "jobs": {"test": "resolved"}}},
+      "findings": []
+    },
+    "empty-map": {
+      "decision": "PASS",
+      "coverage": "complete",
+      "files": {".github/workflows/ci.yml": {"state": "complete", "jobs": {"check": "resolved"}}},
+      "findings": []
+    },
+    "empty-jobs": {
+      "decision": "INCOMPLETE",
+      "coverage": "failed",
+      "files": {".github/workflows/ci.yml": {"state": "failed", "jobs": {}}},
+      "findings": []
+    },
+    "invalid-scope": {
+      "decision": "INCOMPLETE",
+      "coverage": "partial",
+      "files": {".github/workflows/release.yml": {"state": "partial", "jobs": {"sign": "unsupported", "label": "unsupported", "test": "resolved"}}},
+      "findings": []
+    },
+    "broad-workflow": {
+      "decision": "BLOCK",
+      "coverage": "complete",
+      "files": {".github/workflows/deploy.yml": {"state": "complete", "jobs": {"build": "resolved", "deploy": "resolved"}}},
+      "findings": [
+        {"rule": "gha.permissions.write-all", "priority": "high", "file": ".github/workflows/deploy.yml", "line": 3, "job": "build", "scope": null, "source": "workflow", "anchor": "job=build"},
+        {"rule": "gha.permissions.write-all", "priority": "high", "file": ".github/workflows/deploy.yml", "line": 3, "job": "deploy", "scope": null, "source": "workflow", "anchor": "job=deploy"}
+      ]
+    },
+    "job-override": {
+      "decision": "REVIEW",
+      "coverage": "complete",
+      "files": {".github/workflows/release.yml": {"state": "complete", "jobs": {"test": "resolved", "publish": "resolved"}}},
+      "findings": [
+        {"rule": "gha.permissions.write-scope", "priority": "medium", "file": ".github/workflows/release.yml", "line": 17, "job": "publish", "scope": "packages", "source": "job", "anchor": "job=publish;scope=packages"}
+      ]
+    },
+    "omitted-default": {
+      "decision": "REVIEW",
+      "coverage": "complete",
+      "files": {".github/workflows/ci.yml": {"state": "complete", "jobs": {"test": "default-unknown"}}},
+      "findings": [
+        {"rule": "gha.permissions.undeclared", "priority": "medium", "file": ".github/workflows/ci.yml", "line": 4, "job": "test", "scope": null, "source": "none", "anchor": "job=test",
+         "unknowns_contain": ["repository or organization default", "repository setting for sending write tokens to fork pull requests"]}
+      ]
+    },
+    "malformed-yaml": {
+      "decision": "INCOMPLETE",
+      "coverage": "failed",
+      "files": {".github/workflows/ci.yml": {"state": "failed", "jobs": {}}},
+      "findings": []
+    },
+    "unsupported-context": {
+      "decision": "INCOMPLETE",
+      "coverage": "partial",
+      "files": {".github/workflows/deploy.yml": {"state": "partial", "jobs": {"shared": "resolved", "dynamic": "unsupported"}}},
+      "findings": [
+        {"rule": "gha.permissions.write-scope", "priority": "medium", "file": ".github/workflows/deploy.yml", "line": 8, "job": "shared", "scope": "id-token", "source": "job", "anchor": "job=shared;scope=id-token",
+         "unknowns_contain": ["calls reusable workflow"]}
+      ]
+    },
+    "mixed-jobs": {
+      "decision": "INCOMPLETE",
+      "coverage": "partial",
+      "files": {
+        ".github/workflows/build.yml": {"state": "partial", "jobs": {"lint": "resolved", "package": "resolved", "notify": "unsupported"}},
+        ".github/workflows/nightly.yml": {"state": "failed", "jobs": {}}
+      },
+      "findings": [
+        {"rule": "gha.permissions.write-scope", "priority": "medium", "file": ".github/workflows/build.yml", "line": 14, "job": "package", "scope": "packages", "source": "job", "anchor": "job=package;scope=packages"}
+      ]
+    },
+    "no-workflows": {
+      "decision": "INCOMPLETE",
+      "coverage": "empty",
+      "files": {},
+      "findings": []
+    },
+    "upstream-clean": {
+      "decision": "PASS",
+      "coverage": "complete",
+      "files": {".github/workflows/ci.yml": {"state": "complete", "jobs": {"test": "resolved"}}},
+      "findings": []
+    },
+    "upstream-over-privileged": {
+      "decision": "BLOCK",
+      "coverage": "complete",
+      "files": {".github/workflows/deploy.yml": {"state": "complete", "jobs": {"build": "resolved", "deploy": "resolved"}}},
+      "findings": [
+        {"rule": "gha.permissions.write-all", "priority": "high", "file": ".github/workflows/deploy.yml", "line": 5, "job": "build", "scope": null, "source": "workflow", "anchor": "job=build"},
+        {"rule": "gha.permissions.write-all", "priority": "high", "file": ".github/workflows/deploy.yml", "line": 5, "job": "deploy", "scope": null, "source": "workflow", "anchor": "job=deploy"}
+      ]
+    },
+    "verify-fix": {
+      "decision": "BLOCK",
+      "coverage": "complete",
+      "files": {".github/workflows/deploy.yml": {"state": "complete", "jobs": {"deploy": "resolved"}}},
+      "findings": [
+        {"rule": "gha.permissions.write-all", "priority": "high", "file": ".github/workflows/deploy.yml", "line": 8, "job": "deploy", "scope": null, "source": "job", "anchor": "job=deploy"}
+      ]
+    }
+  }
+}

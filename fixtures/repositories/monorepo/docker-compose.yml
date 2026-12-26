@@ -1,0 +1,18 @@
+services:
+  api:
+    build: ./services/api
+    image: prism-fixture-api:dev
+    ports:
+      - "8080:8080"
+  worker:
+    image: prism-fixture-api:dev
+    command: ["python3", "-c", "print('worker')"]
+  web:
+    build:
+      context: ./services/web
+      dockerfile: Dockerfile.prod
+    image: prism-fixture-web:prod
+    ports:
+      - "3000:3000"
+  cache:
+    image: redis:6.0.5-alpine@sha256:b7561e4e994ab52cb2062b9c3e943ab2af3287caf9d9aeb6719acc77013769a5

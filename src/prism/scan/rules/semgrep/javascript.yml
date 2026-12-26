@@ -1,0 +1,61 @@
+rules:
+  - id: prism.javascript.eval-dynamic
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: eval runs a dynamically built string as code.
+    metadata:
+      remedy: Parse the input explicitly instead of evaluating it, for example with a small expression parser or JSON.parse.
+      cwe: "CWE-95"
+    patterns:
+      - pattern: eval($X)
+      - pattern-not: eval("...")
+  - id: prism.javascript.new-function
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: The Function constructor compiles a dynamically built string as code.
+    metadata:
+      remedy: Replace the generated function with explicit code.
+      cwe: "CWE-95"
+    patterns:
+      - pattern: new Function(...)
+      - pattern-not: new Function("...")
+  - id: prism.javascript.child-process-exec
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: child_process.exec runs a command string through the shell.
+    metadata:
+      remedy: Use execFile or spawn with an argument array.
+      cwe: "CWE-78"
+    pattern-either:
+      - patterns:
+          - pattern: $CP.exec($CMD, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - metavariable-regex:
+              metavariable: $CP
+              regex: ^(child_process|cp|childProcess)$
+      - patterns:
+          - pattern: $CP.execSync($CMD, ...)
+          - pattern-not: $CP.execSync("...", ...)
+          - metavariable-regex:
+              metavariable: $CP
+              regex: ^(child_process|cp|childProcess)$
+  - id: prism.javascript.inner-html
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: A value is assigned to innerHTML; untrusted content would be parsed as HTML.
+    metadata:
+      remedy: Use textContent, or sanitize the HTML with a vetted sanitizer before assignment.
+      cwe: "CWE-79"
+    patterns:
+      - pattern: $EL.innerHTML = $VALUE
+      - pattern-not: $EL.innerHTML = "..."
+  - id: prism.javascript.tls-reject-disabled
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: TLS certificate verification is disabled.
+    metadata:
+      remedy: Remove rejectUnauthorized false and trust the correct CA instead.
+      cwe: "CWE-295"
+    pattern-either:
+      - pattern: "{..., rejectUnauthorized: false, ...}"
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"

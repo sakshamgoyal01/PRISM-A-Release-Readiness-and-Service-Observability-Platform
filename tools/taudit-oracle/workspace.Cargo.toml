@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = ["crates/taudit-api", "crates/taudit-core", "crates/taudit-parse-gha", "oracle"]
+
+[workspace.package]
+edition = "2021"
+rust-version = "1.88"
+license = "MIT"
+authors = ["Ryan Tilcock"]
+repository = "https://github.com/0ryant/taudit"
+homepage = "https://github.com/0ryant/taudit"
+documentation = "https://github.com/0ryant/taudit"
+keywords = ["security"]
+categories = ["development-tools"]
+
+[workspace.dependencies]
+taudit-api = { version = "3", path = "crates/taudit-api" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+thiserror = "2"
+chrono = { version = "0.4", features = ["serde"] }
+sha1 = "0.11"
+blake3 = "1"
+tempfile = "3"

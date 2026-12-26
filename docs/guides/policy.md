@@ -1,0 +1,21 @@
+# Local environment policies
+
+[Example JSON](../../fixtures/phase3/policy.json) defines production and development rules. The developer selects the file explicitly. Format 1 requires a version string, an environments object and an array of waivers. Each environment has a rules object. Each rule specifies its version string and an effect of BLOCK or REVIEW. Names are case-sensitive. Use missing-action and missing-script for native references, or a qualified detector selector such as `code.secrets:github-pat` for existing evidence.
+
+The policy adds gha.references and all checks named by the selected environment to the regular scan selection. Unconfigured observations retain the default high-priority BLOCK or otherwise REVIEW effect. Coverage describes the selected checks. Any active blocker wins, then incomplete coverage, then remaining observations for review, then PASS. Multiple corroborating observations retain their group and each observation has a recorded effect. Changing a local triage label does not affect this evaluation.
+
+A waiver must name a configured rule and environment and provide an owner, justification and timezone-qualified expiry. Match a missing action by exact file, job, step and reference, or match any observation by its exact fingerprint (use the observation key in the report). The expiry instant itself is expired. Waiving removes only the matching observation from the decision. Its underlying finding remains available for comparison.
+
+## Reference coverage
+
+Root .github/workflows/*.yml and *.yaml are parsed as YAML data. Step-level literal `uses: ./dir` checks for a readable regular action.yml or action.yaml relative to the project root. Existence verifies the reference. Action internals and runtime behavior are outside this check. Remote action identifiers are outside local scope. A literal direct `./path`, or one path argument to bash, sh, python or python3, is resolved from the step working-directory, job defaults.run.working-directory, workflow defaults.run.working-directory, or project root in that order. Paths use simple unquoted POSIX components. Scripts are never executed. Dynamic expressions, shell programs outside this subset, parent traversal, linked inputs, and reusable workflow calls yield coverage gaps. Unsupported command bodies are represented by digest and calling location.
+
+The scan selects files from the supplied working tree (including local edits) or extracted ZIP. It records the inventory SHA-256 and available Git HEAD. The digest covers inventoried regular files and their relative paths, subject to discovery exclusions and limits. For policy scans all inventoried bytes are hashed and the inventory is checked again before saving. Supply a stable source during the scan. To select an existing commit, supply a checkout or a previously exported snapshot of that commit.
+
+A prior missing reference resolves only with a present target of the same kind in the same workflow, job and step, under compatible check versions and repository continuity. An explicit step id permits a corrected path. Without one, the ordinal, reference and target must agree. Removing a step, losing access to its workflow, or substituting an expression leaves the correction unverified.
+
+## Saved report
+
+The additive policy object contains the normalized document, SHA-256, environment, version, UTC evaluation time and per-fingerprint outcomes with applied or expired waiver indexes. The reference check stores its per-step observations in checks[].scope.references. Existing project.revision, coverage, baseline_run_id, findings and review_items retain their meanings. Comparison records both policy decisions and evaluation times separately from source dispositions. CLI exit codes remain PASS 0, REVIEW 1, BLOCK 2, INCOMPLETE 3 and input error 4.
+
+Reference check version 2 requires an exact directory-entry spelling for each workflow, action directory, definition filename, working directory and script. This applies to both local folders and extracted ZIPs, including on a case-insensitive volume. An otherwise readable target with different capitalization leaves the reference missing. A directory that cannot be enumerated leaves it unresolved. Re-scan with version 2 to establish fresh fix evidence for decisions originally recorded by version 1.

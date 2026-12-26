@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: prism-node
+  namespace: prism-monitoring
+spec:
+  selector:
+    matchLabels: {app: prism-node}
+  template:
+    metadata:
+      labels: {app: prism-node}
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector: {prism-collection: enabled}
+      tolerations:
+        - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+      securityContext: {runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, fsGroup: 65532, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: collector
+          image: prism-collector:0.14.0rc2
+          imagePullPolicy: IfNotPresent
+          args: ["--node", "$(NODE_NAME)", "--team-origin", "https://prism-team.prism-monitoring.svc:8443", "--spool", "/var/run/prism/pending.json"]
+          env:
+            - name: NODE_NAME
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+            - {name: PRISM_NODE_KEY_FILE, value: /credentials/token}
+            - {name: SSL_CERT_FILE, value: /trust/ca.pem}
+          resources: {requests: {cpu: 10m, memory: 48Mi}, limits: {cpu: 100m, memory: 128Mi, ephemeral-storage: 16Mi}}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: credential, mountPath: /credentials/token, subPathExpr: "$(NODE_NAME)", readOnly: true}
+            - {name: trust, mountPath: /trust, readOnly: true}
+            - {name: spool, mountPath: /var/run/prism}
+      volumes:
+        - {name: credential, secret: {secretName: prism-node-keys, defaultMode: 288}}
+        - {name: trust, configMap: {name: prism-trust}}
+        - {name: spool, emptyDir: {sizeLimit: 1Mi}}

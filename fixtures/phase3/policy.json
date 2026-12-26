@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "version": "release-1",
+  "environments": {
+    "production": {"rules": {"missing-action": {"version": "1", "effect": "BLOCK"}, "missing-script": {"version": "1", "effect": "BLOCK"}}},
+    "development": {"rules": {"missing-action": {"version": "1", "effect": "REVIEW"}}}
+  },
+  "waivers": [
+    {"rule": "missing-action", "environment": "production", "file": ".github/workflows/build.yml", "job": "build", "step": "local", "reference": "./actions/build", "owner": "Release Engineering", "justification": "Temporary fixture exception", "expires": "2027-01-01T00:00:00Z"}
+  ]
+}

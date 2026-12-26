@@ -1,0 +1,11 @@
+FROM alpine:3.12.0@sha256:185518070891758909c9f839cf4ca393ee977ac378609f700f60a771a2dfe321 AS build
+RUN apk add --no-cache nodejs npm
+WORKDIR /srv
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+COPY server.js ./
+
+FROM build AS runtime
+USER 1000
+EXPOSE 3000
+CMD ["node", "server.js"]

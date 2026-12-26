@@ -1,0 +1,11 @@
+Chrome reproduction against the installed 0.11.0rc1 wheel (prism ui --port 18794, fresh PRISM_HOME and team DB).
+Opened the private operator link, then submitted the Team access sign-in form with a dummy token.
+
+response Referrer-Policy: no-referrer
+POST origin headers: [('http://127.0.0.1:18794/signin', 'null')]
+POST statuses: [401]
+page text: Access unavailable | Open the address printed by the local PRISM launcher.
+
+Server log:
+127.0.0.1 - - [25/Dec/2026 18:20:26] /signin 200
+127.0.0.1 - - [25/Dec/2026 18:20:26] /signin 401

@@ -1,0 +1,11 @@
+ERROR: test_observed_traffic_is_analyzed_and_gaps_are_precise (tests.integration.test_runtime.Runtime.test_observed_traffic_is_analyzed_and_gaps_are_precise)
+ERROR: test_stopped_service_and_missing_traffic_are_distinct_gaps (tests.integration.test_runtime.Runtime.test_stopped_service_and_missing_traffic_are_distinct_gaps)
+ERROR: test_urls_in_source_are_never_targets (tests.integration.test_runtime.Runtime.test_urls_in_source_are_never_targets)
+Ran 199 tests in 43.565s
+FAILED (errors=3)
+FAIL  approved send returns suggestions
+FAIL  outbound body excludes paths, job names and project
+FAIL  provider error is explained
+FAIL  UI health on loopback
+Passed 31, failed 4
+prism: Cannot start the workspace at http://127.0.0.1:18793/: [Errno 1] Operation not permitted. Try prism ui --port 18794 on a loopback-capable host.

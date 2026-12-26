@@ -1,0 +1,1 @@
+{"mode":"fixture","account":"123456789012","region":"us-east-1","resource":"orders","response":{"observed_at":"2026-12-24T12:00:00Z","complete":true,"DBInstances":[{"DBInstanceArn":"arn:aws:rds:us-east-1:123456789012:db:orders","AllocatedStorage":20,"StorageEncrypted":true}]}}

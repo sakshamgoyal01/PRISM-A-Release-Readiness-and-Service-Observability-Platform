@@ -1,0 +1,6 @@
+name: CI
+on: push
+permissions: write-all
+jobs:
+  test: [unclosed
+    runs-on: ubuntu-latest

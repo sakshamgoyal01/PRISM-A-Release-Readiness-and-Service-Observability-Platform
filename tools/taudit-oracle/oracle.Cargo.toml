@@ -1,0 +1,10 @@
+[package]
+name = "oracle"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+taudit-core = { path = "../crates/taudit-core" }
+taudit-parse-gha = { path = "../crates/taudit-parse-gha" }
+serde_json = "1"

@@ -1,0 +1,27 @@
+# PRISM project configuration. Only the directory is required to scan; this file
+# names built image artifacts and the authorized local test services.
+
+[[images.built]]
+dockerfile = "services/api/Dockerfile"
+image = "prism-fixture-api:dev"
+archive = ".prism/images/api.tar"
+
+[[images.built]]
+dockerfile = "services/web/Dockerfile"
+image = "prism-fixture-web:dev"
+archive = ".prism/images/web-dev.tar"
+
+[[images.built]]
+dockerfile = "services/web/Dockerfile.prod"
+image = "prism-fixture-web:prod"
+archive = ".prism/images/web-prod.tar"
+
+[[runtime.services]]
+name = "api"
+service = "services/api"
+target = "http://127.0.0.1:18080"
+
+[[runtime.services]]
+name = "web"
+service = "services/web"
+target = "http://127.0.0.1:18090"

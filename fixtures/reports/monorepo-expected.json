@@ -1,0 +1,101 @@
+{
+  "_about": "Expected results for fixtures/repositories/monorepo, written before the repository-wide scan was implemented. Advisory IDs are long-published records for the pinned package versions; additional advisories published later are allowed. Rule patterns are regular expressions. The 'runtime' expectations assume the test services started by tests/acceptance/runtime_services.py.",
+  "synthetic_secret": "ghp_zSlKhXW9mIOAbsbHgcyKJyDNEEuNpfzhhN5e",
+  "inventory": {
+    "services": {
+      "services/api": {"languages": ["python"], "manifests": ["services/api/requirements.txt"], "dockerfiles": ["services/api/Dockerfile"]},
+      "services/web": {"languages": ["javascript"], "manifests": ["services/web/package-lock.json", "services/web/package.json"], "dockerfiles": ["services/web/Dockerfile", "services/web/Dockerfile.prod"]}
+    },
+    "ci": [
+      {"provider": "github-actions", "path": ".github/workflows/deploy.yml"},
+      {"provider": "gitlab-ci", "path": ".gitlab-ci.yml"}
+    ],
+    "images": {
+      "alpine:3.12.0@sha256:185518070891758909c9f839cf4ca393ee977ac378609f700f60a771a2dfe321": {
+        "kinds": ["base"],
+        "sources": ["services/api/Dockerfile:1", "services/web/Dockerfile:2", "services/web/Dockerfile.prod:1"],
+        "consumers": ["services/api", "services/web"],
+        "digest": "sha256:185518070891758909c9f839cf4ca393ee977ac378609f700f60a771a2dfe321"
+      },
+      "redis:6.0.5-alpine@sha256:b7561e4e994ab52cb2062b9c3e943ab2af3287caf9d9aeb6719acc77013769a5": {
+        "kinds": ["deployment"],
+        "sources": ["docker-compose.yml:18", "deploy/k8s/web.yaml:21"],
+        "consumers": ["compose:cache", "k8s:deploy/k8s/web.yaml#web"],
+        "digest": "sha256:b7561e4e994ab52cb2062b9c3e943ab2af3287caf9d9aeb6719acc77013769a5"
+      },
+      "prism-fixture-api:dev": {
+        "kinds": ["built", "deployment"],
+        "dockerfile": "services/api/Dockerfile",
+        "consumers": ["compose:api", "compose:worker", "services/api"]
+      },
+      "prism-fixture-web:dev": {"kinds": ["built"], "dockerfile": "services/web/Dockerfile", "consumers": ["services/web"]},
+      "prism-fixture-web:prod": {
+        "kinds": ["built", "deployment"],
+        "dockerfile": "services/web/Dockerfile.prod",
+        "consumers": ["compose:web", "k8s:deploy/k8s/web.yaml#web", "services/web"]
+      }
+    }
+  },
+  "required_findings": [
+    {"id": "sast-api", "check": "code.sast", "rule": "^prism\\.python\\.subprocess-shell-true$", "file": "services/api/app.py", "line": 9, "service": "services/api", "priority": "high"},
+    {"id": "sast-web", "check": "code.sast", "rule": "^prism\\.javascript\\.eval-dynamic$", "file": "services/web/server.js", "line": 5, "service": "services/web", "priority": "high"},
+    {"id": "secret-api", "check": "code.secrets", "rule": "^github-pat$", "file": "services/api/settings.py", "line": 3, "service": "services/api", "priority": "high"},
+    {"id": "dep-pyyaml", "check": "code.dependencies", "rule": "^CVE-2020-14343$", "file": "services/api/requirements.txt", "package": "pyyaml", "service": "services/api", "priority": "high"},
+    {"id": "dep-requests", "check": "code.dependencies", "rule": "^CVE-2018-18074$", "file": "services/api/requirements.txt", "package": "requests", "service": "services/api"},
+    {"id": "dep-lodash", "check": "code.dependencies", "rule": "^CVE-2020-8203$", "file": "services/web/package-lock.json", "package": "lodash", "service": "services/web", "priority": "high"},
+    {"id": "dockerfile-root", "check": "containers.config", "rule": "^DS-?0*02$", "file": "services/api/Dockerfile", "service": "services/api", "priority": "high"},
+    {"id": "base-apk", "check": "containers.images", "rule": "^CVE-2021-36159$", "image": "alpine:3.12.0@sha256:185518070891758909c9f839cf4ca393ee977ac378609f700f60a771a2dfe321", "image_kind": "base", "digest": "sha256:185518070891758909c9f839cf4ca393ee977ac378609f700f60a771a2dfe321", "priority": "high"},
+    {"id": "deploy-redis", "check": "containers.images", "rule": "^CVE-2021-36159$", "image": "redis:6.0.5-alpine@sha256:b7561e4e994ab52cb2062b9c3e943ab2af3287caf9d9aeb6719acc77013769a5", "image_kind": "deployment", "priority": "high"},
+    {"id": "built-api", "check": "containers.images", "rule": "^CVE-2020-14343$", "image": "prism-fixture-api:dev", "image_kind": "built", "layer": "application", "priority": "high"},
+    {"id": "built-web-prod", "check": "containers.images", "rule": "^CVE-2020-8203$", "image": "prism-fixture-web:prod", "image_kind": "built", "layer": "application", "priority": "high"},
+    {"id": "runtime-cookie", "check": "runtime.passive", "rule": "^prism\\.runtime\\.cookie-without-httponly$", "service": "services/api", "endpoint": "GET /login"},
+    {"id": "runtime-csp", "check": "runtime.passive", "rule": "^prism\\.runtime\\.missing-csp$", "service": "services/web", "endpoint": "GET /"},
+    {"id": "gha-write-all", "check": "gha.permissions", "rule": "^gha\\.permissions\\.write-all$", "file": ".github/workflows/deploy.yml", "line": 8, "priority": "high"},
+    {"id": "taudit-gha", "check": "pipelines.taudit", "rule": "^over_privileged_identity$", "file": ".github/workflows/deploy.yml"},
+    {"id": "taudit-gitlab", "check": "pipelines.taudit", "rule": "^floating_image$", "file": ".gitlab-ci.yml"}
+  ],
+  "checks": {
+    "code.sast": "findings",
+    "code.secrets": "findings",
+    "code.dependencies": "findings",
+    "containers.config": "findings",
+    "containers.images": "findings",
+    "runtime.passive": "findings",
+    "gha.permissions": "findings",
+    "pipelines.taudit": "findings"
+  },
+  "decision": "BLOCK",
+  "scenarios": {
+    "no-ci": {
+      "change": "Delete .github/ and .gitlab-ci.yml.",
+      "checks": {"gha.permissions": "not-applicable", "pipelines.taudit": "not-applicable"},
+      "still_required": ["sast-api", "sast-web", "secret-api", "dep-pyyaml", "dep-requests", "dep-lodash", "dockerfile-root", "base-apk", "deploy-redis", "built-api", "built-web-prod", "runtime-cookie", "runtime-csp"],
+      "absent": ["gha-write-all", "taudit-gha", "taudit-gitlab"],
+      "decision": "BLOCK"
+    },
+    "degraded": {
+      "change": "Semgrep is not on the tool path; the Compose cache image is replaced by an inaccessible private image; the api test service is stopped.",
+      "checks": {"code.sast": "incomplete", "containers.images": "incomplete", "runtime.passive": "incomplete"},
+      "gaps_mention": ["semgrep", "ghcr.io/prism-fixture/private-cache:1.0", "api"],
+      "still_required": ["secret-api", "dep-pyyaml", "dockerfile-root", "base-apk", "built-api", "gha-write-all"],
+      "decision": "BLOCK"
+    },
+    "fixes": {
+      "change": "app.py stops using shell=True; deploy.yml declares contents: read; server.js eval moves down one line; the api image archive is removed.",
+      "resolved": ["sast-api", "gha-write-all"],
+      "persistent_moved": {"sast-web": {"from": 5, "to": 6}},
+      "unverified": ["built-api"]
+    }
+  },
+  "corrections": {
+    "_about": "Added after the first real-tool acceptance run (2026-12-24, taudit 1.3.3). The original expectations above are unchanged; the acceptance harness reports a finding matched only through a correction as PASS*, not PASS.",
+    "taudit-gitlab": {
+      "expect": {"rule": "^unpinned_action$"},
+      "reason": "taudit 1.3.3 has no floating_image rule; it reports the GitLab job image python:3.12 (no digest) as unpinned_action ('python:3.12 is not pinned to a SHA digest')."
+    },
+    "fixes.also_resolved": {
+      "ids": ["taudit-gha"],
+      "reason": "taudit's over_privileged_identity finding on deploy.yml is the same write-all grant ('GITHUB_TOKEN (deploy) has broad scope (permissions: 'write-all')'), so the single pipeline fix resolves it as well."
+    }
+  }
+}

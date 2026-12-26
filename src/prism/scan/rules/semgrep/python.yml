@@ -1,0 +1,82 @@
+rules:
+  - id: prism.python.subprocess-shell-true
+    languages: [python]
+    severity: ERROR
+    message: A subprocess is started through the shell. If any part of the command comes from input, it can run arbitrary commands.
+    metadata:
+      remedy: Pass the command as a list of arguments without shell=True, for example subprocess.call(["generate-report", name]).
+      cwe: "CWE-78"
+    pattern-either:
+      - pattern: subprocess.$FUNC(..., shell=True, ...)
+      - pattern: subprocess.$FUNC(..., shell=1, ...)
+  - id: prism.python.os-system
+    languages: [python]
+    severity: WARNING
+    message: os.system runs its argument through the shell.
+    metadata:
+      remedy: Use subprocess with a list of arguments and no shell.
+      cwe: "CWE-78"
+    pattern-either:
+      - pattern: os.system(...)
+      - pattern: os.popen(...)
+  - id: prism.python.eval-exec
+    languages: [python]
+    severity: ERROR
+    message: eval or exec runs a dynamically built string as code.
+    metadata:
+      remedy: Parse the input explicitly (for example with ast.literal_eval or json.loads) instead of executing it.
+      cwe: "CWE-95"
+    pattern-either:
+      - patterns:
+          - pattern: eval($X)
+          - pattern-not: eval("...")
+      - patterns:
+          - pattern: exec($X)
+          - pattern-not: exec("...")
+  - id: prism.python.yaml-unsafe-load
+    languages: [python]
+    severity: ERROR
+    message: yaml.load without a safe loader can construct arbitrary Python objects.
+    metadata:
+      remedy: Use yaml.safe_load, or pass Loader=yaml.SafeLoader.
+      cwe: "CWE-502"
+    patterns:
+      - pattern: yaml.load(...)
+      - pattern-not: yaml.load(..., Loader=yaml.SafeLoader, ...)
+      - pattern-not: yaml.load(..., Loader=yaml.CSafeLoader, ...)
+  - id: prism.python.pickle-load
+    languages: [python]
+    severity: WARNING
+    message: pickle deserialization can execute code from the data it reads.
+    metadata:
+      remedy: Load untrusted data with a data-only format such as JSON.
+      cwe: "CWE-502"
+    pattern-either:
+      - pattern: pickle.load(...)
+      - pattern: pickle.loads(...)
+  - id: prism.python.tls-verify-disabled
+    languages: [python]
+    severity: WARNING
+    message: TLS certificate verification is disabled for an outbound request.
+    metadata:
+      remedy: Remove verify=False, or point verify at the CA bundle that signs the server certificate.
+      cwe: "CWE-295"
+    pattern: requests.$FUNC(..., verify=False, ...)
+  - id: prism.python.flask-debug
+    languages: [python]
+    severity: WARNING
+    message: The Flask debugger is enabled; it allows code execution from the browser.
+    metadata:
+      remedy: Remove debug=True from app.run, or gate it on a development-only setting.
+      cwe: "CWE-489"
+    pattern: $APP.run(..., debug=True, ...)
+  - id: prism.python.weak-hash
+    languages: [python]
+    severity: INFO
+    message: MD5 or SHA-1 is used; both are unsuitable for security purposes.
+    metadata:
+      remedy: Use hashlib.sha256 or a password hashing function where the hash protects a secret.
+      cwe: "CWE-328"
+    pattern-either:
+      - pattern: hashlib.md5(...)
+      - pattern: hashlib.sha1(...)

@@ -1,0 +1,7 @@
+apiVersion: 1
+datasources:
+  - name: Local Prometheus
+    uid: prism-demo
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
